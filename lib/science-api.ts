@@ -39,6 +39,7 @@ export function bestPatchesByRegion(candidates: EarthCandidate[]) {
 
 export type EarthRegion = { id: string; name: string; country: string };
 export type Interpretation = {
+  provider: "rules" | "rules_and_gemini";
   review: string[];
   mission: { objectives: {
     category: string;

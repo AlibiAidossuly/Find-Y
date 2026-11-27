@@ -153,6 +153,7 @@ function Explorer({ planet }: { planet: Planet }) {
       const received = Object.keys(next).length;
       if (received) { setFilters(next); setTab("manual"); }
       setReview([
+        data.provider === "rules_and_gemini" ? "Interpreted with Gemini and local rules." : "Interpreted with local rules.",
         received ? "Review the terrain ranges before searching." : "No numeric terrain limits were applied. Try ‘slope at most 12 degrees’.",
         ...(ignored.size ? [`Requires separate evidence or a numeric limit: ${Array.from(ignored).join(", ")}.`] : []),
         ...data.review,
@@ -240,7 +241,7 @@ function Explorer({ planet }: { planet: Planet }) {
       </> : <form className="query-form" onSubmit={interpret}>
         <label htmlFor="science-query">Describe your terrain criteria</label>
         <textarea id="science-query" rows={4} placeholder="Find terrain with slope at most 12 degrees" value={query} maxLength={1000} onChange={event => setQuery(event.target.value)} />
-        <p>The interpreter suggests filters from English queries. Review its ranges before searching.</p>
+        <p>Describe a slope, elevation, relief or roughness limit in English or Russian. When Gemini is enabled, your query is sent to Google for interpretation.</p>
         <button type="submit" className="secondary-action" disabled={busy !== null || query.trim().length < 2}>{busy === "interpret" ? "Interpreting…" : "Interpret query"}</button>
       </form>}
       {review.length > 0 && <div className="filter-review" role="status">{review.map(line => <p key={line}>{line}</p>)}</div>}

@@ -1,12 +1,14 @@
 from dataclasses import replace
+import json
 
 import httpx
 import pytest
 from fastapi.testclient import TestClient
 
 from backend.analog_api.catalog import load_catalog
+from backend.analog_api.interpret import interpret as interpret_request
 from backend.analog_api.main import create_app
-from backend.analog_api.models import RecommendRequest
+from backend.analog_api.models import InterpretRequest, RecommendRequest
 from backend.analog_api.ranking import rank
 
 
@@ -185,3 +187,56 @@ def test_gemini_classification_and_offline_fallback(monkeypatch):
             assert result["provider"] == "rules" and result["review"]
             assert result["mission"]["objectives"][0]["category"] == "terrain"
         c.app.state.http = real
+
+
+def gemini_terrain(query, mentions):
+    def classify(req):
+        payload = {"matches": [], "terrain_mentions": mentions}
+        return httpx.Response(200, json={"candidates": [{"content": {"parts": [{"text": json.dumps(payload)}]}}]})
+    with httpx.Client(transport=httpx.MockTransport(classify)) as client:
+        return interpret_request(InterpretRequest(query=query), client, "test-token", "mock-model")
+
+
+def test_gemini_maps_russian_metric_phrases_to_source_bounds():
+    result = gemini_terrain(
+        "Крутизна склонов не более 12,5 градусов и бугристость ниже 25 м",
+        [{"feature": "slope_p90_deg", "quote": "Крутизна склонов"},
+         {"feature": "detrended_roughness_rms_m", "quote": "бугристость"}],
+    )
+    assert result.provider == "rules_and_gemini" and not result.review
+    bounds = {c.feature: c for c in result.mission.objectives[0].constraints}
+    assert bounds["slope_p90_deg"].max == 12.5 and not bounds["slope_p90_deg"].max_exclusive
+    assert bounds["detrended_roughness_rms_m"].max == 25 and bounds["detrended_roughness_rms_m"].max_exclusive
+
+
+@pytest.mark.parametrize("query, mention", [
+    ("Avoid bumpiness under 12 m", {"feature": "detrended_roughness_rms_m", "quote": "bumpiness"}),
+    ("Бугристость примерно до 8 м", {"feature": "detrended_roughness_rms_m", "quote": "Бугристость"}),
+    ("Крутизна до 10 процентов", {"feature": "slope_p90_deg", "quote": "Крутизна"}),
+    ("Крутизна до 10 градусов по Цельсию", {"feature": "slope_p90_deg", "quote": "Крутизна"}),
+    ("Bumpiness below 15 m/s", {"feature": "detrended_roughness_rms_m", "quote": "bumpiness"}),
+    ("Find rugged ground", {"feature": "detrended_roughness_rms_m", "quote": "roughness < 4 m"}),
+])
+def test_gemini_cannot_supply_or_relax_bounds(query, mention):
+    result = gemini_terrain(query, [mention])
+    assert result.review
+    assert not result.mission or all(not obj.constraints for obj in result.mission.objectives)
+
+
+def test_known_terrain_bounds_take_precedence_over_gemini():
+    result = gemini_terrain("Local relief from 30 to 80 m and elevation above -10 m",
+                            [{"feature": "elevation_m", "quote": "Local relief"}])
+    assert not result.review
+    bounds = {c.feature: c for c in result.mission.objectives[0].constraints}
+    assert (bounds["local_relief_m"].min, bounds["local_relief_m"].max) == (30, 80)
+    assert bounds["elevation_m"].min == -10 and bounds["elevation_m"].min_exclusive
+
+
+def test_russian_ranges_work_offline():
+    with httpx.Client(transport=httpx.MockTransport(lambda _: pytest.fail("unexpected provider call"))) as client:
+        result = interpret_request(InterpretRequest(query="Уклон от 4 до 12 градусов и перепад высот до 600 м"),
+                                   client, None, "unused")
+    assert result.provider == "rules" and not result.review
+    bounds = {c.feature: c for c in result.mission.objectives[0].constraints}
+    assert (bounds["slope_p90_deg"].min, bounds["slope_p90_deg"].max) == (4, 12)
+    assert bounds["local_relief_m"].max == 600

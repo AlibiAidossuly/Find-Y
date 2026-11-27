@@ -31,7 +31,7 @@ for env_file in (DATA.parent / ".env", ROOT / ".env.local", ROOT / ".env"):
 def create_app(catalog: Catalog | None = None) -> FastAPI:
     origins = os.getenv("ANALOG_CORS_ORIGINS", "http://localhost:3000,http://127.0.0.1:3000")
     api_key = os.getenv("GEMINI_API_KEY") or None
-    model = os.getenv("GEMINI_MODEL") or "gemini-3.8-flash"
+    model = os.getenv("GEMINI_MODEL") or "gemini-3.5-flash-lite"
     overlay = os.getenv("ANALOG_FEATURE_OVERLAY")
     embedding_model = os.getenv("ANALOG_EMBEDDING_MODEL")
     search_path = Path(os.getenv("ANALOG_SEARCH_GRID") or SEARCH_GRID)

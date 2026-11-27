@@ -232,6 +232,8 @@ class Objective(Model):
             raise ValueError("Use each feature or trait at most once per objective.")
         if any(f not in spec.features or FEATURES[f].unit == "class" for f in features):
             raise ValueError("A feature is incompatible with this category.")
+        if any(FEATURES[p.feature].screening_scale is None for p in self.preferences):
+            raise ValueError("This feature requires explicit bounds for ranking.")
         if any(t not in spec.traits for t in self.traits):
             raise ValueError("A trait is incompatible with this category.")
         return self

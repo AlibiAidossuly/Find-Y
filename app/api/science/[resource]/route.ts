@@ -13,7 +13,7 @@ async function forward(request: Request, path: string, query = "", body?: string
       headers: body === undefined ? undefined : { "Content-Type": "application/json" },
       body,
       cache: "no-store",
-      signal: AbortSignal.any([request.signal, AbortSignal.timeout(20000)]),
+      signal: AbortSignal.any([request.signal, AbortSignal.timeout(path === writeRoutes.interpret ? 45000 : 20000)]),
     });
     return new Response(response.body, {
       status: response.status,

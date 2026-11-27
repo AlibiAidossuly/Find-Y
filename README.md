@@ -5,7 +5,7 @@ FindY is a NASA Space Apps Challenge 2026 project for finding places on Earth wi
 ## Try a search
 
 1. Select **Start Exploring**, then choose **Mars** or **Moon**.
-2. Open a surveyed area such as Jezero or Haworth. Pick a measured cell on the map, or set terrain filters and use the suggested matching cell. **AI query** also accepts English requests such as `Find terrain with slope at most 12 degrees` and fills in supported filters for review.
+2. Open a surveyed area such as Jezero or Haworth. Pick a measured cell on the map, or set terrain filters and use the suggested matching cell. **AI query** accepts terrain limits in English or Russian. Try `Find terrain with slope at most 12 degrees` or `Найди участок с уклоном не более 12 градусов`. Review the suggested filters before searching.
 3. Choose all prepared Earth regions or **Kazakhstan**, then select **Find Earth Analogs**.
 4. Browse the highest-scoring patch per region. Each result includes coordinates, terrain measurements, sources, and limitations.
 

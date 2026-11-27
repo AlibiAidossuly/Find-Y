@@ -15,7 +15,7 @@ python -m uvicorn backend.analog_api.main:app --host 127.0.0.1 --port 8000
 
 On Windows, activate with `backend\.venv\Scripts\Activate.ps1`. Open [interactive API docs](http://127.0.0.1:8000/docs), [OpenAPI JSON](http://127.0.0.1:8000/openapi.json), or [health](http://127.0.0.1:8000/api/health).
 
-Environment variables may be exported or loaded from `backend/.env`, the repository's `.env.local`, or the repository's `.env`, in that precedence order after shell variables. Copy `backend/.env.example` to get started. Set `GEMINI_API_KEY` to enable Gemini category suggestions for natural-language input. In that mode interpretation queries are sent to Google from the server. The model defaults to `gemini-3.8-flash` and can be set with `GEMINI_MODEL`. Manual filters and the offline interpreter work without credentials. Set `ANALOG_CORS_ORIGINS` to the exact frontend origins if the frontend dev server changes ports or hosts.
+Environment variables may be exported or loaded from `backend/.env`, the repository's `.env.local`, or the repository's `.env`, in that precedence order after shell variables. Copy `backend/.env.example` to get started. Set `GEMINI_API_KEY` to send interpretation queries from FastAPI to Google. Gemini identifies scientific categories and terrain terms. The server extracts explicit numeric bounds from the query. The model defaults to `gemini-3.5-flash-lite` and can be set with `GEMINI_MODEL`. Manual filters and the offline interpreter work without credentials. Set `ANALOG_CORS_ORIGINS` to the exact frontend origins if the frontend dev server changes ports or hosts.
 
 ## Automated regional discovery
 
@@ -25,7 +25,7 @@ The offline spatial search covers 34 coarse and 544 fine cells across 20 windows
 
 | Method and path | Request or response |
 | --- | --- |
-| `POST /api/interpret` | Accepts English `query`, optional `target`, optional `countries`, and `include_screening`. Returns `mission` (nullable), `provider`, and `review`. |
+| `POST /api/interpret` | Accepts a mission `query` (including terrain limits in English or Russian), optional `target`, optional `countries`, and `include_screening`. Returns `mission` (nullable), `provider`, and `review`. |
 | `GET /api/discovery-regions` | Lists the windows available for regional Earth discovery. |
 | `POST /api/discover/regions` | Scores a coarse grid and refines selected windows into a multi-objective portfolio. |
 | `POST /api/discover/planetary-analogs` | Ranks Earth patches by terrain similarity to a selected Mars or Moon overlay cell. |

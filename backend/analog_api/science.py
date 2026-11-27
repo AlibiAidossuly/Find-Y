@@ -47,7 +47,7 @@ CATEGORIES = {
                      default_traits=(T.BASALT, T.SEDIMENTARY, T.EVAPORITES),
                      limitations="Land cover and map units cannot establish mineral abundances or particle-size distributions."),
         CategorySpec(id=C.TERRAIN, name="Terrain and Topography",
-                     features=(F.SLOPE, F.ELEVATION, F.BARE_COVER), traits=(T.CHALLENGING_TERRAIN,),
+                     features=(F.SLOPE, F.ELEVATION, F.RELIEF, F.ROUGHNESS, F.BARE_COVER), traits=(T.CHALLENGING_TERRAIN,),
                      default_direction=(F.SLOPE, "higher"),
                      limitations="DEM-scale slope is sensitive to pixel size and is insufficient for traverse safety decisions."),
         CategorySpec(id=C.TEMPERATURE, name="Temperature and Environment",

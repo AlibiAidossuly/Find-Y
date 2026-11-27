@@ -123,7 +123,7 @@ python -m backend.analog_api.prepare_terrain_patches --output backend/local/eart
 2. Copy `backend/.env.example` to `backend/.env` and set `GEMINI_API_KEY` there, or inject it through the FastAPI host's secret manager. `GEMINI_MODEL` selects an available model for that key.
 3. Restart FastAPI and check that `GET /api/health` shows `gemini_configured: true`. Send a POST to `/api/interpret` and check for `provider: "rules_and_gemini"`. That provider value confirms a validated provider response. If the response uses `rules`, inspect `review` and check key restrictions, model availability and quota.
 
-The Gemini key stays with the FastAPI service. Keep it out of `NEXT_PUBLIC_*` variables, client bundles, logs and the repository. Gemini receives the interpretation text and can suggest categories. The offline rules continue to handle numeric bounds and provider failures. [Gemini API key setup](https://ai.google.dev/gemini-api/docs/api-key?hl=en)
+The Gemini key stays with the FastAPI service. Keep it out of `NEXT_PUBLIC_*` variables, client bundles, logs and the repository. Gemini receives the query and identifies categories and terrain terms. FastAPI uses the original text to set numeric bounds. For example, `уклон не более 12 градусов` sets an inclusive slope maximum of 12°. AI Query shows the provider alongside the suggested filters. [Gemini API key setup](https://ai.google.dev/gemini-api/docs/api-key?hl=en)
 
 ## ERA5-Land
 
