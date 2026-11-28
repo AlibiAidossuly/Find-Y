@@ -45,6 +45,7 @@ function Explorer({ planet }: { planet: Planet }) {
   const [query, setQuery] = useState("");
   const [review, setReview] = useState<string[]>([]);
   const [scope, setScope] = useState("all");
+  const [onePerRegion, setOnePerRegion] = useState(true);
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState("");
   const [retry, setRetry] = useState(0);
@@ -171,8 +172,20 @@ function Explorer({ planet }: { planet: Planet }) {
     setBusy("compare");
     setError("");
     try {
-      const filtered = scope === "kazakhstan" ? regions.filter(region => region.country === "Kazakhstan").map(region => region.id) : [];
-      const result = await scienceRequest<Comparison>("compare", sciencePost({ target: { body, bounds, source_id, samples_per_axis }, regions: filtered, one_per_region: true }, controller.signal));
+      const filtered = scope === "kazakhstan"
+        ? regions.filter(region => region.country === "Kazakhstan").map(region => region.id)
+        : scope.startsWith("country:")
+          ? regions.filter(region => region.country === scope.slice(8)).map(region => region.id)
+          : scope.startsWith("region:")
+            ? [scope.slice(7)]
+            : [];
+      const limit = onePerRegion ? Math.max(60, regions.length || 60) : 60;
+      const result = await scienceRequest<Comparison>("compare", sciencePost({
+        target: { body, bounds, source_id, samples_per_axis },
+        regions: filtered,
+        one_per_region: onePerRegion,
+        limit,
+      }, controller.signal));
       if (!target) chooseCell(searchTarget);
       saveComparison(result);
       if (!result.candidates.length || window.matchMedia("(prefers-reduced-motion: reduce)").matches) router.push("/results");
@@ -246,8 +259,25 @@ function Explorer({ planet }: { planet: Planet }) {
       </form>}
       {review.length > 0 && <div className="filter-review" role="status">{review.map(line => <p key={line}>{line}</p>)}</div>}
       <div className="search-controls">
-        <label>Earth search area<select value={scope} onChange={event => setScope(event.target.value)}><option value="all">All prepared regions</option>{regions.some(region => region.country === "Kazakhstan") && <option value="kazakhstan">Kazakhstan</option>}</select></label>
-        <p className="filter-help">Earth patches are ranked by how closely their terrain resembles the chosen {world} cell.</p>
+        <label>Earth search area<select value={scope} onChange={event => setScope(event.target.value)}>
+          <option value="all">All prepared regions ({regions.length || 57})</option>
+          {regions.some(region => region.country === "Kazakhstan") && <option value="kazakhstan">Kazakhstan ({regions.filter(r => r.country === "Kazakhstan").length})</option>}
+          <optgroup label="By country">
+            {Array.from(new Set(regions.map(r => r.country))).filter(c => c !== "Kazakhstan").sort().map(country => (
+              <option key={country} value={`country:${country}`}>{country} ({regions.filter(r => r.country === country).length})</option>
+            ))}
+          </optgroup>
+          <optgroup label="Specific analog window">
+            {[...regions].sort((a, b) => a.name.localeCompare(b.name)).map(region => (
+              <option key={region.id} value={`region:${region.id}`}>{region.name.replace(/ window$/i, "")}</option>
+            ))}
+          </optgroup>
+        </select></label>
+        <label>Ranking view<select value={onePerRegion ? "regions" : "patches"} onChange={event => setOnePerRegion(event.target.value === "regions")}>
+          <option value="regions">Best match per region (up to {regions.length || 57})</option>
+          <option value="patches">Top matching patches across Earth (up to 60)</option>
+        </select></label>
+        <p className="filter-help">Earth patches are scored against the chosen {world} cell by weighted log-normalized terrain similarity across {regions.length || 57} global windows.</p>
         {invalid ? <p className="notice" role="alert">Check the minimum and maximum values.</p> : !loading && !loadError && <div className="filter-status">
           {survey?.mapOnly ? <>
             <p className="notice" role="status">{survey.name} has measured terrain for map filters. Earth analog search is unavailable here because the cells have no comparable Earth measurements at their scale.</p>

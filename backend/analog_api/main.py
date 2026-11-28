@@ -131,6 +131,15 @@ def create_app(catalog: Catalog | None = None) -> FastAPI:
     def discovery_regions(req: Request) -> list[SearchRegion]:
         return req.app.state.search_grid.regions
 
+    @app.get("/api/discovery-cell", tags=["Catalog"])
+    def discovery_cell(req: Request, cell_id: Annotated[str, Query(min_length=3, max_length=120)]):
+        grid = req.app.state.search_grid
+        cell = next((item for item in grid.cells if item.id == cell_id), None)
+        if cell is None:
+            raise HTTPException(status_code=404, detail="Earth discovery cell not found.")
+        region = next((r for r in grid.regions if r.id == cell.region_id), None)
+        return {"cell": cell, "region": region}
+
     @app.post("/api/discover/regions", tags=["Missions"])
     def discover_regions(req: Request, body: SpatialSearchRequest) -> SpatialSearchResponse:
         try:

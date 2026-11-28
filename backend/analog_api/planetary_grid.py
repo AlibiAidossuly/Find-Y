@@ -131,6 +131,7 @@ def build_cells(product: DemProduct, bounds: CellBounds, step: float, samples_pe
     uri = asset or product.asset
     cells = list(grid_bounds(bounds, step, lon_step))
     with rasterio.Env(GDAL_DISABLE_READDIR_ON_OPEN="EMPTY_DIR", GDAL_HTTP_TIMEOUT="25",
+                      GDAL_HTTP_USERAGENT="Mozilla/5.0", VSI_CACHE="TRUE", VSI_CACHE_SIZE="67108864",
                       CPL_VSIL_CURL_ALLOWED_EXTENSIONS=".tif,.TIF"), rasterio.open(uri) as ds:
         if ds.count != 1 or ds.crs is None or ds.colorinterp[0].name == "palette":
             raise ValueError("Expected a georeferenced, single-band numerical elevation raster.")

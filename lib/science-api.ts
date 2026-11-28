@@ -38,6 +38,23 @@ export function bestPatchesByRegion(candidates: EarthCandidate[]) {
 }
 
 export type EarthRegion = { id: string; name: string; country: string };
+export type DiscoveryCellDetails = {
+  cell: {
+    id: string;
+    region_id: string;
+    point: PlanetPoint;
+    bounds: Bounds;
+    measurements: {
+      feature: string;
+      value: number | string;
+      unit: string;
+      source_id: string;
+      period: string;
+      method: string;
+    }[];
+  };
+  region: EarthRegion | null;
+};
 export type Interpretation = {
   provider: "rules" | "rules_and_gemini";
   review: string[];
@@ -67,6 +84,17 @@ export function cellKey(cell: PlanetCell) {
 
 export function coordinates({ lat, lon }: PlanetPoint) {
   return `${Math.abs(lat).toFixed(3)}° ${lat < 0 ? "S" : "N"}, ${Math.abs(lon).toFixed(3)}° ${lon < 0 ? "W" : "E"}`;
+}
+
+export function formatSimilarity(value: number, allScores: number[]): string {
+  for (let decimals = 2; decimals <= 5; decimals++) {
+    const formatted = value.toFixed(decimals);
+    const hasNeighborCollision = allScores.some(
+      other => Math.abs(other - value) > 1e-9 && other.toFixed(decimals) === formatted,
+    );
+    if (!hasNeighborCollision) return formatted;
+  }
+  return value.toFixed(5);
 }
 
 export async function scienceRequest<T>(resource: string, init?: RequestInit): Promise<T> {

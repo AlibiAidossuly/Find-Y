@@ -16,7 +16,7 @@ def selection(api, body, samples):
     return cell, {key: cell[key] for key in ("body", "bounds", "source_id", "samples_per_axis")}
 
 
-@pytest.mark.parametrize(("body", "source", "count"), [("mars", "mola", 524), ("moon", "lola", 530)])
+@pytest.mark.parametrize(("body", "source", "count"), [("mars", "mola", 1095), ("moon", "lola", 1112)])
 def test_map_selection_returns_ranked_earth_patches(api, body, source, count):
     cell, target = selection(api, body, 11)
     response = api.post("/api/discover/planetary-analogs", json={"target": target, "limit": 3})
@@ -59,12 +59,21 @@ def test_best_patch_per_region_is_chosen_before_display_limit(api):
     gale = next(row["properties"] for row in overlays
                 if row["properties"]["point"] == pytest.approx({"lat": -4.39, "lon": 137.11}, abs=1e-8))
     target = {key: gale[key] for key in ("body", "bounds", "source_id", "samples_per_axis")}
-    usual = api.post("/api/discover/planetary-analogs", json={"target": target}).json()
-    grouped = api.post("/api/discover/planetary-analogs", json={"target": target, "one_per_region": True}).json()
-    assert [row["region_id"] for row in usual["candidates"][:3]] == ["ili-basin"] * 3
-    assert grouped["compared_earth_cells"] == usual["compared_earth_cells"] == 524
+    usual = api.post("/api/discover/planetary-analogs", json={"target": target, "limit": 10}).json()
+    grouped = api.post("/api/discover/planetary-analogs", json={"target": target, "one_per_region": True, "limit": 60}).json()
+    assert len({row["region_id"] for row in usual["candidates"]}) < len(usual["candidates"])
+    assert grouped["compared_earth_cells"] == usual["compared_earth_cells"] == 1095
     assert grouped["candidates"][0] == usual["candidates"][0]
-    assert len({row["region_id"] for row in grouped["candidates"]}) == len(grouped["candidates"]) == 5
+    assert len({row["region_id"] for row in grouped["candidates"]}) == len(grouped["candidates"]) == 57
+
+
+def test_no_score_collisions_across_expanded_regions(api):
+    for body in ("mars", "moon"):
+        _, target = selection(api, body, 11)
+        data = api.post("/api/discover/planetary-analogs", json={"target": target, "one_per_region": True, "limit": 60}).json()
+        scores = [row["similarity_index"] for row in data["candidates"]]
+        assert len(scores) == 57
+        assert len(set(scores)) == len(scores)
 
 
 def test_unmatched_scale_and_nonexistent_cell_abstain(api):

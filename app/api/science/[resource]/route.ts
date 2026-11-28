@@ -1,8 +1,8 @@
 import { bestPatchesByRegion, type Comparison } from "@/lib/science-api";
 
-const readRoutes: Record<string, string> = { overlays: "/api/planetary-overlays", regions: "/api/discovery-regions" };
+const readRoutes: Record<string, string> = { overlays: "/api/planetary-overlays", regions: "/api/discovery-regions", cell: "/api/discovery-cell" };
 const writeRoutes: Record<string, string> = { interpret: "/api/interpret", compare: "/api/discover/planetary-analogs" };
-const MAX_PATCH_LIMIT = 15;
+const MAX_PATCH_LIMIT = 100;
 type Context = { params: Promise<{ resource: string }> };
 
 async function forward(request: Request, path: string, query = "", body?: string) {
@@ -27,11 +27,20 @@ async function forward(request: Request, path: string, query = "", body?: string
 export async function GET(request: Request, { params }: Context) {
   const { resource } = await params;
   if (!Object.hasOwn(readRoutes, resource)) return Response.json({ detail: "Unknown data layer." }, { status: 404 });
-  const body = new URL(request.url).searchParams.get("body");
-  if (resource === "overlays" && body !== "mars" && body !== "moon") {
-    return Response.json({ detail: "Select Mars or Moon." }, { status: 400 });
+  const searchParams = new URL(request.url).searchParams;
+  if (resource === "overlays") {
+    const body = searchParams.get("body");
+    if (body !== "mars" && body !== "moon") {
+      return Response.json({ detail: "Select Mars or Moon." }, { status: 400 });
+    }
+    return forward(request, readRoutes[resource], `?body=${body}&limit=400`);
   }
-  return forward(request, readRoutes[resource], resource === "overlays" ? `?body=${body}&limit=400` : "");
+  if (resource === "cell") {
+    const cellId = searchParams.get("id");
+    if (!cellId) return Response.json({ detail: "Specify a cell id." }, { status: 400 });
+    return forward(request, readRoutes[resource], `?cell_id=${encodeURIComponent(cellId)}`);
+  }
+  return forward(request, readRoutes[resource], "");
 }
 
 export async function POST(request: Request, { params }: Context) {

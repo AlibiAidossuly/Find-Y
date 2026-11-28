@@ -30,10 +30,10 @@ class SearchGrid(Model):
 
 class SpatialSearchRequest(Model):
     mission: Mission
-    regions: list[Text] = Field(default_factory=list, max_length=32)
+    regions: list[Text] = Field(default_factory=list, max_length=100)
     include_documented_cells: bool = True
-    refine_per_objective: int = Field(default=3, ge=1, le=16, strict=True)
-    limit: int = Field(default=5, ge=1, le=15, strict=True)
+    refine_per_objective: int = Field(default=3, ge=1, le=64, strict=True)
+    limit: int = Field(default=5, ge=1, le=100, strict=True)
 
     @model_validator(mode="after")
     def unique_regions(self):

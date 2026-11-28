@@ -1,5 +1,5 @@
 """Match a prepared planetary terrain cell to Earth patches at similar ground scales."""
-from math import cos, radians
+from math import cos, exp, log, radians, sqrt
 from pathlib import Path
 from typing import Literal
 
@@ -14,7 +14,8 @@ from .spatial_models import SearchGrid
 EARTH_PATCHES = DATA / "earth_terrain_patches.json"
 EARTH_DEM = "copernicus_glo90"
 TERRAIN_FEATURES = (Feature.SLOPE, Feature.RELIEF, Feature.ROUGHNESS)
-SCORE_FLOORS = {Feature.SLOPE: 1.0, Feature.RELIEF: 10.0, Feature.ROUGHNESS: 3.0}
+SCORE_SIGMA = {Feature.SLOPE: 0.2, Feature.RELIEF: 2.0, Feature.ROUGHNESS: 0.5}
+FEATURE_WEIGHTS = {Feature.SLOPE: 0.42, Feature.RELIEF: 0.33, Feature.ROUGHNESS: 0.25}
 MAX_SCALE_DIFFERENCE = 0.15
 
 
@@ -67,10 +68,10 @@ class PlanetaryCellSelection(Model):
 class PlanetaryAnalogRequest(Model):
     target: PlanetaryCellSelection
     features: list[Feature] = Field(default_factory=lambda: list(TERRAIN_FEATURES), min_length=1, max_length=12)
-    regions: list[Text] = Field(default_factory=list, max_length=32)
+    regions: list[Text] = Field(default_factory=list, max_length=100)
     include_documented_cells: bool = True
     one_per_region: bool = False
-    limit: int = Field(default=5, ge=1, le=15, strict=True)
+    limit: int = Field(default=30, ge=1, le=100, strict=True)
 
 
 class SkippedFeature(Model):
@@ -174,14 +175,33 @@ def find_analogs(catalog: Catalog, grid: SearchGrid, patches_by_scale, request: 
         if documented and not request.include_documented_cells:
             continue
         comparisons = []
+        discrepancies = []
         for feature in compared:
             target_measurement = target_values[feature]
             earth, planet = patch.values[feature], target_measurement.value
             difference = abs(earth - planet)
-            similarity = 1 - difference / max(earth, planet, SCORE_FLOORS[feature])
+            sigma = SCORE_SIGMA[feature]
+            delta = (0.55 * difference / (max(earth, planet) + sigma)
+                     + 0.45 * abs(log((earth + sigma) / (planet + sigma))) / log(10))
+            similarity = exp(-1.75 * delta)
+            discrepancies.append((delta, similarity))
             comparisons.append(TerrainComparison(target=target_measurement, earth_value=earth,
-                                                 absolute_difference=round(difference, 3), similarity=similarity))
-        score = round(100 * sum(row.similarity for row in comparisons) / len(comparisons), 2)
+                                                 absolute_difference=round(difference, 3), similarity=round(similarity, 6)))
+        total_weight = sum(FEATURE_WEIGHTS[feature] for feature in compared)
+        weighted_sim = sum(FEATURE_WEIGHTS[feature] / total_weight * sim for feature, (_, sim) in zip(compared, discrepancies, strict=True))
+        rms_delta = sqrt(sum(FEATURE_WEIGHTS[feature] / total_weight * delta * delta for feature, (delta, _) in zip(compared, discrepancies, strict=True)))
+        if Feature.RELIEF in compared and Feature.ROUGHNESS in compared:
+            ratio_diff = abs(
+                log((patch.values[Feature.RELIEF] + SCORE_SIGMA[Feature.RELIEF])
+                    / (patch.values[Feature.ROUGHNESS] + SCORE_SIGMA[Feature.ROUGHNESS]))
+                - log((target_values[Feature.RELIEF].value + SCORE_SIGMA[Feature.RELIEF])
+                      / (target_values[Feature.ROUGHNESS].value + SCORE_SIGMA[Feature.ROUGHNESS]))
+            ) / log(10)
+            shape_sim = exp(-1.2 * ratio_diff)
+            raw_score = 100 * (0.58 * weighted_sim + 0.27 * exp(-1.75 * rms_delta) + 0.15 * shape_sim)
+        else:
+            raw_score = 100 * (0.65 * weighted_sim + 0.35 * exp(-1.75 * rms_delta))
+        score = round(raw_score, 5)
         candidates.append(EarthAnalogCandidate(patch=patch, region_id=cell.region_id, geometry=bounds_polygon(patch.bounds),
                                                similarity_index=score, comparisons=comparisons, documented_site_ids=documented))
 
@@ -198,7 +218,7 @@ def find_analogs(catalog: Catalog, grid: SearchGrid, patches_by_scale, request: 
         eligible_earth_cells=len(eligible), compared_earth_cells=len(candidates), candidates=ranked[:request.limit],
         sources=catalog.source_list([target.source_id, EARTH_DEM] if candidates else [target.source_id]),
         limitations=[
-            "Scores average relative terrain similarity for the compared features. They are screening scores, not validation probabilities.",
+            "Scores blend weighted log-normalized terrain similarity, L2 discrepancy, and relief-to-roughness aspect across compared features.",
             "Earth patches are centered on prepared grid cells. Geographically incomplete sampling can miss closer matches.",
             "Sampling footprints match within 15% per axis. Native DEM resolutions and surface types differ.",
             "Terrain similarity alone does not establish comparable climate, geology, safety, or site accessibility.",

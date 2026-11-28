@@ -21,10 +21,10 @@ def science():
 
 def test_prepared_region_counts_and_sources(science):
     _, grid = science
-    assert len(grid.regions) == 20 and len(grid.cells) == 578
-    assert sum(c.parent_id is None for c in grid.cells) == 34
+    assert len(grid.regions) == 57 and len(grid.cells) == 1207
+    assert sum(c.parent_id is None for c in grid.cells) == 71
     assert Counter(m.source_id for c in grid.cells for m in c.measurements) == {
-        "power": 2312, "copernicus_glo90": 1156, "worldcover": 1088, "glim": 570}
+        "power": 4828, "copernicus_glo90": 2414, "worldcover": 2346, "glim": 1191}
     assert all(m.period == "2001–2025" for c in grid.cells for m in c.measurements if m.source_id == "power")
     assert all(sum(c.parent_id == p.id for c in grid.cells) == 16 for p in grid.cells if p.parent_id is None)
     assert all(c.measurements and c.land_eligible for c in grid.cells if c.region_id == "ili-basin")
@@ -88,7 +88,7 @@ def test_region_route_is_offline_and_keeps_existing_contract(science, monkeypatc
     monkeypatch.setattr("httpx.Client.get", forbidden)
     with TestClient(create_app(catalog)) as client:
         regions = client.get("/api/discovery-regions").json()
-        assert len(regions) == 20
+        assert len(regions) == 57
         body = {"regions": ["ili-basin"], "mission": {"objectives": [{"category": "terrain"}]}}
         result = client.post("/api/discover/regions", json=body)
         assert result.status_code == 200
@@ -104,7 +104,7 @@ def test_region_route_is_offline_and_keeps_existing_contract(science, monkeypatc
         })
         assert global_search.status_code == 200
         expanded = global_search.json()
-        assert expanded["coarse_evaluated"] == 34
+        assert expanded["coarse_evaluated"] == 71
         assert len(expanded["objectives"][0]["refined_parent_ids"]) == 12
         assert expanded["candidates"][0]["cell"]["region_id"] == "danakil"
 
@@ -112,8 +112,9 @@ def test_region_route_is_offline_and_keeps_existing_contract(science, monkeypatc
             "mission": {"countries": ["Kazakhstan"], "objectives": [{"category": "terrain"}]},
         }).json()
         assert {region["id"] for region in kazakhstan["regions"]} == {
-            "ustyurt", "betpak-dala", "ili-basin", "aral-east", "balkhash-south"}
-        assert kazakhstan["coarse_evaluated"] == 14
+            "ustyurt", "betpak-dala", "ili-basin", "aral-east", "balkhash-south",
+            "karynzharyk", "zhamanshin", "moyynkum", "bayanaul", "tarbagatai"}
+        assert kazakhstan["coarse_evaluated"] == 19
 
 
 def test_ili_basin_benchmark_scores_fewer_cells_and_abstains_on_caves(science):

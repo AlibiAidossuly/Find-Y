@@ -38,7 +38,7 @@ with sync_playwright() as playwright:
     page.screenshot(path=OUT / "select.png")
     page.get_by_role("button", name="Moon Haworth", exact=False).click()
     expect(page.locator("html")).to_have_attribute("data-planet", "moon")
-    expect(page.get_by_text("84 measured cells")).to_be_visible()
+    expect(page.get_by_text("209 measured cells")).to_be_visible()
     expect(page.get_by_label("Survey area").locator("option[value=polar]")).to_have_text("South polar strip · Map only")
     choose_cell(page, "polar")
     expect(page.get_by_text("Earth analog search is unavailable here", exact=False)).to_be_visible()
@@ -61,14 +61,16 @@ with sync_playwright() as playwright:
     page.get_by_role("button", name="Find Earth Analogs").click()
     expect(page.get_by_role("heading", name="Earth analogs", exact=True)).to_be_visible()
     expect(page.get_by_role("table")).to_contain_text("Slope (P90)")
-    expect(page.get_by_text("Region 1 of 5", exact=False)).to_be_visible()
+    expect(page.get_by_text("Region 1 of 57", exact=False)).to_be_visible()
+    displayed_scores = page.locator(".candidate-list .candidate-score").all_inner_texts()
+    assert len(displayed_scores) == 57 and len(set(displayed_scores)) == 57, "Score collision in DOM!"
     page.get_by_role("button", name="Next candidate").click()
-    expect(page.get_by_text("Region 2 of 5", exact=False)).to_be_visible()
+    expect(page.get_by_text("Region 2 of 57", exact=False)).to_be_visible()
     page.screenshot(path=OUT / "results.png")
     page.get_by_role("link", name="Back to the map").click()
     page.get_by_role("button", name="Mars", exact=True).click()
     expect(page.locator("html")).to_have_attribute("data-planet", "mars")
-    expect(page.get_by_text("112 measured cells")).to_be_visible()
+    expect(page.get_by_text("292 measured cells")).to_be_visible()
     page.get_by_role("button", name="AI query", exact=True).click()
     page.get_by_label("Describe your terrain criteria").fill("Find terrain with slope at most 12 degrees")
     page.get_by_role("button", name="Interpret query").click()
@@ -85,7 +87,7 @@ with sync_playwright() as playwright:
     expect(page.get_by_text("No measured cells in prepared Mars surveys meet all filters.", exact=False)).to_be_visible()
     expect(page.get_by_role("button", name="Find Earth Analogs")).to_be_disabled()
     page.get_by_role("button", name="Use measured Slope (P90) range").click()
-    expect(page.get_by_text("112 of 112 cells match")).to_be_visible()
+    expect(page.get_by_text("292 of 292 cells match")).to_be_visible()
     page.get_by_role("button", name="Clear filters").click()
     page.get_by_label("Slope (P90) maximum").fill("12")
     expect(page.get_by_role("heading", name="Suggested matching cell")).to_be_visible()
@@ -100,7 +102,10 @@ with sync_playwright() as playwright:
     assert next(row["value"] for row in result["target"]["measurements"] if row["feature"] == "slope_p90_deg") <= 12
     candidate_regions = [candidate["region_id"] for candidate in result["candidates"]]
     assert len(candidate_regions) == len(set(candidate_regions))
-    assert set(candidate_regions) <= {"ustyurt", "betpak-dala", "ili-basin", "aral-east", "balkhash-south"}
+    assert set(candidate_regions) <= {
+        "ustyurt", "betpak-dala", "ili-basin", "aral-east", "balkhash-south",
+        "karynzharyk", "zhamanshin", "moyynkum", "bayanaul", "tarbagatai",
+    }
     expect(page.get_by_role("table")).to_contain_text("Difference")
     expect(page.locator(".candidate-list small").first).to_contain_text("°")
     page.reload()
@@ -109,7 +114,7 @@ with sync_playwright() as playwright:
     for route in ("/", "/select", "/explore"):
         mobile.goto(BASE + route, wait_until="networkidle")
         assert mobile.evaluate("document.documentElement.scrollWidth <= window.innerWidth"), route
-    expect(mobile.get_by_text("112 measured cells")).to_be_visible()
+    expect(mobile.get_by_text("292 measured cells")).to_be_visible()
     mobile.screenshot(path=OUT / "explore-mobile.png", full_page=True)
     assert not errors, errors
     print("Verified map and filter-only search, measured ranges, zero matches, unavailable lunar scale, AI filters, unique Earth regions, coordinates, Kazakhstan scope, carousel, reload and mobile layout.")

@@ -9,8 +9,8 @@ import type { Planet } from "@/lib/types";
 
 const PlanetGlobe = dynamic(() => import("@/components/PlanetGlobe"), { ssr: false });
 const worlds = [
-  { id: "mars", name: "Mars", description: "Jezero, Gale and Elysium Planitia" },
-  { id: "moon", name: "Moon", description: "Haworth, Nobile and a south polar strip" },
+  { id: "mars", name: "Mars", description: "Jezero, Gale, Valles Marineris, Olympus Mons & 4 more zones" },
+  { id: "moon", name: "Moon", description: "Haworth, Nobile, Cabeus, Malapert & 4 polar zones" },
 ] as const;
 
 export default function SelectPage() {

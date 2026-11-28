@@ -8,14 +8,24 @@ import type { Planet, PlanetPoint } from "@/lib/types";
 type Survey = { id: string; name: string; center: PlanetPoint; width: number; height: number };
 export const SURVEYS: Record<Planet, Survey[]> = {
   mars: [
-    { id: "jezero", name: "Jezero crater", center: { lat: 18.44, lon: 77.56 }, width: 1.05, height: 1 },
-    { id: "gale", name: "Gale crater", center: { lat: -4.69, lon: 137.41 }, width: 1.05, height: 1 },
-    { id: "elysium", name: "Elysium Planitia", center: { lat: 4.48, lon: 135.72 }, width: 1.05, height: 1 },
+    { id: "jezero", name: "Jezero crater", center: { lat: 18.4, lon: 77.6 }, width: 1.2, height: 1.2 },
+    { id: "gale", name: "Gale crater", center: { lat: -4.7, lon: 137.4 }, width: 1.2, height: 1.2 },
+    { id: "elysium", name: "Elysium Planitia", center: { lat: 4.5, lon: 135.7 }, width: 1.2, height: 1.2 },
+    { id: "valles-marineris", name: "Valles Marineris", center: { lat: -13.65, lon: -59.65 }, width: 0.9, height: 0.9 },
+    { id: "olympus-mons", name: "Olympus Mons", center: { lat: 21.85, lon: -135.15 }, width: 0.9, height: 0.9 },
+    { id: "oxia-planum", name: "Oxia Planum", center: { lat: 18.15, lon: -24.55 }, width: 0.9, height: 0.9 },
+    { id: "hellas-planitia", name: "Hellas Planitia", center: { lat: -42.15, lon: 70.0 }, width: 1.2, height: 0.9 },
+    { id: "mawrth-vallis", name: "Mawrth Vallis", center: { lat: 23.95, lon: -18.95 }, width: 0.9, height: 0.9 },
   ],
   moon: [
-    { id: "haworth", name: "Haworth vicinity", center: { lat: -86.76, lon: -22.6 }, width: 5.9, height: 0.33 },
-    { id: "nobile", name: "Nobile vicinity", center: { lat: -85.44, lon: 37.36 }, width: 3.7, height: 0.33 },
-    { id: "polar", name: "South polar strip", center: { lat: -84, lon: 0 }, width: 0.65, height: 0.06 },
+    { id: "haworth", name: "Haworth vicinity", center: { lat: -86.75, lon: -22.6 }, width: 6.0, height: 0.5 },
+    { id: "nobile", name: "Nobile vicinity", center: { lat: -85.45, lon: 37.4 }, width: 3.8, height: 0.5 },
+    { id: "cabeus", name: "Cabeus crater", center: { lat: -84.9, lon: -35.4 }, width: 2.8, height: 0.3 },
+    { id: "malapert", name: "Malapert massif", center: { lat: -85.985, lon: 0.0 }, width: 3.4, height: 0.33 },
+    { id: "shoemaker", name: "Shoemaker crater", center: { lat: -87.24, lon: 76.9 }, width: 4.8, height: 0.32 },
+    { id: "amundsen", name: "Amundsen crater", center: { lat: -84.105, lon: 85.0 }, width: 2.4, height: 0.29 },
+    { id: "faustini", name: "Faustini crater", center: { lat: -87.1, lon: 83.1 }, width: 4.6, height: 0.3 },
+    { id: "polar", name: "South polar strip", center: { lat: -84.0, lon: 0.0 }, width: 0.7, height: 0.1 },
   ],
 };
 
@@ -143,6 +153,15 @@ export function PlanetMap({ planet, cells, matchCounts, activeFilters, selected,
           if (x < margins || x > width - margins || y < margins - 1 || y > height - margins + 1) continue;
           ctx.fillStyle = color(!activeFilters || cells.some(cell => inSurvey(cell, group) && matchCounts.get(cellKey(cell)) === activeFilters) ? "--accent" : "--muted");
           ctx.beginPath(); ctx.arc(x, y, 5, 0, Math.PI * 2); ctx.fill();
+          ctx.strokeStyle = color("--ground");
+          ctx.lineWidth = 1.5;
+          ctx.stroke();
+          if (planet === "mars") {
+            ctx.font = "10px ui-monospace, monospace";
+            ctx.textAlign = x > width * 0.72 ? "right" : "left";
+            ctx.fillStyle = color("--text");
+            ctx.fillText(group.name, x > width * 0.72 ? x - 8 : x + 8, y + 3);
+          }
         }
       }
     }

@@ -1,3 +1,5 @@
+from math import exp
+
 from .catalog import Catalog, contains_point, same_point
 from .models import (
     Category, Constraint, CriterionResult, Feature, Measurement, Objective, ObjectiveResult, PlanetContext, PortfolioSite,
@@ -43,11 +45,17 @@ def numeric_result(criterion: Constraint | Preference, measurement: Measurement 
     label = f"{value:g} {measurement.unit} ({measurement.method})"
     if isinstance(criterion, Preference):
         low, high = FEATURES[feature].screening_scale
-        points = min(1, max(0, (value - low) / (high - low)))
+        span = high - low
+        if value < low:
+            points = 0.04 * exp(-(low - value) / (0.25 * span))
+        elif value > high:
+            points = 1 - 0.04 * exp(-(value - high) / (0.25 * span))
+        else:
+            points = 0.04 + 0.92 * (value - low) / span
         if criterion.direction == "lower":
             points = 1 - points
         return CriterionResult(feature=feature, status="scored", points=points,
-                               detail=f"{label}. Linear preference for {criterion.direction} values across [{low:g}, {high:g}].",
+                               detail=f"{label}. Smooth preference for {criterion.direction} values across [{low:g}, {high:g}].",
                                measurement=measurement)
     meets_min = criterion.min is None or value > criterion.min or value == criterion.min and not criterion.min_exclusive
     meets_max = criterion.max is None or value < criterion.max or value == criterion.max and not criterion.max_exclusive
@@ -140,7 +148,7 @@ def assess_site(catalog: Catalog, site: Site, objective: Objective, body: str | 
             source_ids.append(row.observation.source_id)
     limitations.extend(limit for case in cases for limit in case.limitations)
 
-    return SiteResult(site=site, suitability_index=round(score, 2) if score is not None else None,
+    return SiteResult(site=site, suitability_index=round(score, 3) if score is not None else None,
                       data_coverage=round(len(observations) / len(results), 3), status=status,
                       criteria=results, missing=missing, limitations=list(dict.fromkeys(limitations)),
                       cases=cases, sources=catalog.source_list(source_ids))

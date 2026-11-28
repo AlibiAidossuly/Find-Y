@@ -51,15 +51,15 @@ On Vercel, import the repository from its root and deploy `main`. The [Vercel Se
 | FastAPI with Python 3.11+ | `python -m pip install -r backend/requirements.txt` | `python -m uvicorn backend.analog_api.main:app --host 0.0.0.0 --port "${PORT:-8000}"` |
 | Next.js with Node.js 24 | `npm ci && npm run build` | `npm run start -- --hostname 0.0.0.0 --port "${PORT:-3000}"` |
 
-1. Start FastAPI and check that `/api/health` returns `status: "ok"` and `planetary_cells: 196`.
+1. Start FastAPI and check that `/api/health` returns `status: "ok"` and `planetary_cells: 501`.
 2. Set `ANALOG_API_URL` in the **Next.js server environment** to the deployed FastAPI origin, for example `https://findy-api.example.com`. The address must be reachable from the Next.js server. Managed Next.js hosts can run their framework adapter in place of the start command.
 3. Keep any `GEMINI_API_KEY` in the FastAPI environment. The default English interpreter works without it. The prepared map and Earth analog search require no API keys or data downloads.
-4. On the deployed site, open **Mars → Gale crater** and set **Slope (P90)** to `4`–`12` and **Local relief** maximum to `600`. Check that **4 of 36 cells match**. Click **Find Earth Analogs** and check that the result has measurements and one patch per region. Then use **AI query** with `Find terrain with slope at most 12 degrees` and check that the slope maximum becomes `12`.
+4. On the deployed site, open **Mars → Gale crater** and set **Slope (P90)** to `4`–`12` and **Local relief** maximum to `600`. Check that **4 of 36 cells match**. Click **Find Earth Analogs** and check that the result has measurements and one patch per region across up to 57 Earth windows. Then use **AI query** with `Find terrain with slope at most 12 degrees` and check that the slope maximum becomes `12`.
 
 ## Data and coverage
 
-- The map includes **112 Mars cells** from MOLA and **84 Moon cells** from LOLA. Terrain filters use P90 slope, mean elevation, local relief and detrended RMS roughness. The map highlights the intersection of active filters. [Planetary coverage and methods](backend/PLANETARY_GRID.md)
-- Earth comparison uses Copernicus DEM terrain patches in **20 prepared windows**, including five in Kazakhstan. It compares slope, relief and roughness at similar sampling scales. Twelve narrow lunar cells lack a comparable Earth scale. [Earth coverage](backend/REGIONAL_SEARCH.md)
+- The map includes **292 Mars cells** from MOLA across 8 zones and **209 Moon cells** from LOLA across 8 zones (501 total). Terrain filters use P90 slope, mean elevation, local relief and detrended RMS roughness. The map highlights the intersection of active filters. [Planetary coverage and methods](backend/PLANETARY_GRID.md)
+- Earth comparison uses Copernicus DEM terrain patches in **57 prepared windows** across 30 countries, including 10 in Kazakhstan (1,207 environmental cells and over 3,300 terrain patches). It compares slope, relief and roughness at similar sampling scales using weighted log-normalized discrepancy, L2 profile distance, and relief-to-roughness aspect. Twelve narrow lunar cells lack a comparable Earth scale. [Earth coverage](backend/REGIONAL_SEARCH.md)
 - Temperature, mineralogy and ice require separate evidence. The terrain score helps shortlist field candidates. Field suitability still requires independent verification. [Scientific methodology and evaluation](backend/EVALUATION.md)
 - NASA GIBS and NASA SVS Blue Marble provide visual context. FindY uses the bundled overview if local satellite imagery is unavailable. [NASA SVS imagery and credits](https://svs.gsfc.nasa.gov/2915/)
 

@@ -1,22 +1,629 @@
 [
-  {"id":"ustyurt","name":"Kazakhstan, western plateau window","country":"Kazakhstan","bounds":{"south":43,"west":53,"north":45,"east":55}},
-  {"id":"betpak-dala","name":"Kazakhstan, central desert window","country":"Kazakhstan","bounds":{"south":46,"west":69,"north":48,"east":71}},
-  {"id":"ili-basin","name":"Kazakhstan, Ili Basin window","country":"Kazakhstan","bounds":{"south":43.5,"west":78,"north":45.5,"east":80}},
-  {"id":"atacama","name":"Chile, Atacama window","country":"Chile","bounds":{"south":-25,"west":-70,"north":-23,"east":-68}},
-  {"id":"iceland-highlands","name":"Iceland, volcanic highlands window","country":"Iceland","bounds":{"south":64,"west":-18,"north":65,"east":-16}},
-  {"id":"dry-valleys","name":"Antarctica, McMurdo Dry Valleys window","country":"Antarctica","bounds":{"south":-78,"west":160,"north":-77,"east":162}},
-  {"id":"aral-east","name":"Kazakhstan, eastern Aral Sea margin window","country":"Kazakhstan","bounds":{"south":45,"west":61,"north":46,"east":62}},
-  {"id":"balkhash-south","name":"Kazakhstan, southern Lake Balkhash desert window","country":"Kazakhstan","bounds":{"south":45,"west":74,"north":46,"east":75}},
-  {"id":"death-valley","name":"United States, Death Valley window","country":"United States","bounds":{"south":36,"west":-117,"north":37,"east":-116}},
-  {"id":"devon-island","name":"Canada, western Devon Island window","country":"Canada","bounds":{"south":75,"west":-90,"north":76,"east":-89}},
-  {"id":"kangerlussuaq","name":"Greenland, Kangerlussuaq window","country":"Greenland","bounds":{"south":67,"west":-51,"north":68,"east":-50}},
-  {"id":"uyuni","name":"Bolivia, western Salar de Uyuni window","country":"Bolivia","bounds":{"south":-21,"west":-68,"north":-20,"east":-67}},
-  {"id":"namib","name":"Namibia, Namib Sand Sea window","country":"Namibia","bounds":{"south":-25,"west":15,"north":-24,"east":16}},
-  {"id":"tassili","name":"Algeria, Tassili n’Ajjer plateau window","country":"Algeria","bounds":{"south":24,"west":8,"north":25,"east":9}},
-  {"id":"danakil","name":"Ethiopia, Erta Ale and Danakil Depression window","country":"Ethiopia","bounds":{"south":13,"west":40,"north":14,"east":41}},
-  {"id":"qaidam","name":"China, Qaidam Basin window","country":"China","bounds":{"south":37,"west":94,"north":38,"east":95}},
-  {"id":"lake-eyre","name":"Australia, Kati Thanda–Lake Eyre window","country":"Australia","bounds":{"south":-29,"west":137,"north":-28,"east":138}},
-  {"id":"tongariro","name":"New Zealand, Tongariro volcanic zone window","country":"New Zealand","bounds":{"south":-40,"west":175,"north":-39,"east":176}},
-  {"id":"oymyakon","name":"Russia, Oymyakon basin window","country":"Russia","bounds":{"south":63,"west":142,"north":64,"east":143}},
-  {"id":"hawaii-volcanoes","name":"United States, Hawaiʻi volcanic island window","country":"United States","bounds":{"south":19,"west":-156,"north":20,"east":-155}}
+  {
+    "id": "ustyurt",
+    "name": "Kazakhstan, western plateau window",
+    "country": "Kazakhstan",
+    "bounds": {
+      "south": 43.0,
+      "west": 53.0,
+      "north": 45.0,
+      "east": 55.0
+    }
+  },
+  {
+    "id": "betpak-dala",
+    "name": "Kazakhstan, central desert window",
+    "country": "Kazakhstan",
+    "bounds": {
+      "south": 46.0,
+      "west": 69.0,
+      "north": 48.0,
+      "east": 71.0
+    }
+  },
+  {
+    "id": "ili-basin",
+    "name": "Kazakhstan, Ili Basin window",
+    "country": "Kazakhstan",
+    "bounds": {
+      "south": 43.5,
+      "west": 78.0,
+      "north": 45.5,
+      "east": 80.0
+    }
+  },
+  {
+    "id": "atacama",
+    "name": "Chile, Atacama window",
+    "country": "Chile",
+    "bounds": {
+      "south": -25.0,
+      "west": -70.0,
+      "north": -23.0,
+      "east": -68.0
+    }
+  },
+  {
+    "id": "iceland-highlands",
+    "name": "Iceland, volcanic highlands window",
+    "country": "Iceland",
+    "bounds": {
+      "south": 64.0,
+      "west": -18.0,
+      "north": 65.0,
+      "east": -16.0
+    }
+  },
+  {
+    "id": "dry-valleys",
+    "name": "Antarctica, McMurdo Dry Valleys window",
+    "country": "Antarctica",
+    "bounds": {
+      "south": -78.0,
+      "west": 160.0,
+      "north": -77.0,
+      "east": 162.0
+    }
+  },
+  {
+    "id": "aral-east",
+    "name": "Kazakhstan, eastern Aral Sea margin window",
+    "country": "Kazakhstan",
+    "bounds": {
+      "south": 45.0,
+      "west": 61.0,
+      "north": 46.0,
+      "east": 62.0
+    }
+  },
+  {
+    "id": "balkhash-south",
+    "name": "Kazakhstan, southern Lake Balkhash desert window",
+    "country": "Kazakhstan",
+    "bounds": {
+      "south": 45.0,
+      "west": 74.0,
+      "north": 46.0,
+      "east": 75.0
+    }
+  },
+  {
+    "id": "death-valley",
+    "name": "United States, Death Valley window",
+    "country": "United States",
+    "bounds": {
+      "south": 36.0,
+      "west": -117.0,
+      "north": 37.0,
+      "east": -116.0
+    }
+  },
+  {
+    "id": "devon-island",
+    "name": "Canada, western Devon Island window",
+    "country": "Canada",
+    "bounds": {
+      "south": 75.0,
+      "west": -90.0,
+      "north": 76.0,
+      "east": -89.0
+    }
+  },
+  {
+    "id": "kangerlussuaq",
+    "name": "Greenland, Kangerlussuaq window",
+    "country": "Greenland",
+    "bounds": {
+      "south": 67.0,
+      "west": -51.0,
+      "north": 68.0,
+      "east": -50.0
+    }
+  },
+  {
+    "id": "uyuni",
+    "name": "Bolivia, western Salar de Uyuni window",
+    "country": "Bolivia",
+    "bounds": {
+      "south": -21.0,
+      "west": -68.0,
+      "north": -20.0,
+      "east": -67.0
+    }
+  },
+  {
+    "id": "namib",
+    "name": "Namibia, Namib Sand Sea window",
+    "country": "Namibia",
+    "bounds": {
+      "south": -25.0,
+      "west": 15.0,
+      "north": -24.0,
+      "east": 16.0
+    }
+  },
+  {
+    "id": "tassili",
+    "name": "Algeria, Tassili n’Ajjer plateau window",
+    "country": "Algeria",
+    "bounds": {
+      "south": 24.0,
+      "west": 8.0,
+      "north": 25.0,
+      "east": 9.0
+    }
+  },
+  {
+    "id": "danakil",
+    "name": "Ethiopia, Erta Ale and Danakil Depression window",
+    "country": "Ethiopia",
+    "bounds": {
+      "south": 13.0,
+      "west": 40.0,
+      "north": 14.0,
+      "east": 41.0
+    }
+  },
+  {
+    "id": "qaidam",
+    "name": "China, Qaidam Basin window",
+    "country": "China",
+    "bounds": {
+      "south": 37.0,
+      "west": 94.0,
+      "north": 38.0,
+      "east": 95.0
+    }
+  },
+  {
+    "id": "lake-eyre",
+    "name": "Australia, Kati Thanda–Lake Eyre window",
+    "country": "Australia",
+    "bounds": {
+      "south": -29.0,
+      "west": 137.0,
+      "north": -28.0,
+      "east": 138.0
+    }
+  },
+  {
+    "id": "tongariro",
+    "name": "New Zealand, Tongariro volcanic zone window",
+    "country": "New Zealand",
+    "bounds": {
+      "south": -40.0,
+      "west": 175.0,
+      "north": -39.0,
+      "east": 176.0
+    }
+  },
+  {
+    "id": "oymyakon",
+    "name": "Russia, Oymyakon basin window",
+    "country": "Russia",
+    "bounds": {
+      "south": 63.0,
+      "west": 142.0,
+      "north": 64.0,
+      "east": 143.0
+    }
+  },
+  {
+    "id": "hawaii-volcanoes",
+    "name": "United States, Hawaiʻi volcanic island window",
+    "country": "United States",
+    "bounds": {
+      "south": 19.0,
+      "west": -156.0,
+      "north": 20.0,
+      "east": -155.0
+    }
+  },
+  {
+    "id": "karynzharyk",
+    "name": "Kazakhstan, Karynzharyk & Tuzbair depression window",
+    "country": "Kazakhstan",
+    "bounds": {
+      "south": 42.0,
+      "west": 54.0,
+      "north": 43.0,
+      "east": 55.0
+    }
+  },
+  {
+    "id": "zhamanshin",
+    "name": "Kazakhstan, Zhamanshin impact crater window",
+    "country": "Kazakhstan",
+    "bounds": {
+      "south": 48.0,
+      "west": 60.0,
+      "north": 49.0,
+      "east": 61.0
+    }
+  },
+  {
+    "id": "moyynkum",
+    "name": "Kazakhstan, Moyynkum dune field window",
+    "country": "Kazakhstan",
+    "bounds": {
+      "south": 44.0,
+      "west": 69.0,
+      "north": 45.0,
+      "east": 70.0
+    }
+  },
+  {
+    "id": "bayanaul",
+    "name": "Kazakhstan, Bayanaul granite massif window",
+    "country": "Kazakhstan",
+    "bounds": {
+      "south": 50.0,
+      "west": 75.0,
+      "north": 51.0,
+      "east": 76.0
+    }
+  },
+  {
+    "id": "tarbagatai",
+    "name": "Kazakhstan, Tarbagatai & Zaisan steppe window",
+    "country": "Kazakhstan",
+    "bounds": {
+      "south": 47.0,
+      "west": 81.0,
+      "north": 48.0,
+      "east": 82.0
+    }
+  },
+  {
+    "id": "northern-arizona",
+    "name": "United States, San Francisco Volcanic Field & Meteor Crater window",
+    "country": "United States",
+    "bounds": {
+      "south": 35.0,
+      "west": -112.0,
+      "north": 36.0,
+      "east": -111.0
+    }
+  },
+  {
+    "id": "craters-of-the-moon",
+    "name": "United States, Craters of the Moon lava field window",
+    "country": "United States",
+    "bounds": {
+      "south": 43.0,
+      "west": -114.0,
+      "north": 44.0,
+      "east": -113.0
+    }
+  },
+  {
+    "id": "mojave-amboy",
+    "name": "United States, Mojave Desert & Amboy Crater window",
+    "country": "United States",
+    "bounds": {
+      "south": 34.0,
+      "west": -116.0,
+      "north": 35.0,
+      "east": -115.0
+    }
+  },
+  {
+    "id": "white-sands",
+    "name": "United States, White Sands & Tularosa gypsum basin window",
+    "country": "United States",
+    "bounds": {
+      "south": 32.0,
+      "west": -107.0,
+      "north": 33.0,
+      "east": -106.0
+    }
+  },
+  {
+    "id": "bonneville",
+    "name": "United States, Bonneville Salt Flats window",
+    "country": "United States",
+    "bounds": {
+      "south": 40.0,
+      "west": -114.0,
+      "north": 41.0,
+      "east": -113.0
+    }
+  },
+  {
+    "id": "channeled-scablands",
+    "name": "United States, Channeled Scablands basalt window",
+    "country": "United States",
+    "bounds": {
+      "south": 47.0,
+      "west": -119.0,
+      "north": 48.0,
+      "east": -118.0
+    }
+  },
+  {
+    "id": "axel-heiberg",
+    "name": "Canada, Axel Heiberg Island permafrost window",
+    "country": "Canada",
+    "bounds": {
+      "south": 79.0,
+      "west": -91.0,
+      "north": 80.0,
+      "east": -90.0
+    }
+  },
+  {
+    "id": "licancabur",
+    "name": "Chile, Licancabur & Puna Altiplano window",
+    "country": "Chile",
+    "bounds": {
+      "south": -23.0,
+      "west": -68.0,
+      "north": -22.0,
+      "east": -67.0
+    }
+  },
+  {
+    "id": "patagonia-basalt",
+    "name": "Argentina, Somuncura basalt plateau window",
+    "country": "Argentina",
+    "bounds": {
+      "south": -42.0,
+      "west": -68.0,
+      "north": -41.0,
+      "east": -67.0
+    }
+  },
+  {
+    "id": "pampas-la-joya",
+    "name": "Peru, Pampas de La Joya hyperarid desert window",
+    "country": "Peru",
+    "bounds": {
+      "south": -17.0,
+      "west": -72.0,
+      "north": -16.0,
+      "east": -71.0
+    }
+  },
+  {
+    "id": "krafla-rift",
+    "name": "Iceland, Krafla & Askja volcanic rift window",
+    "country": "Iceland",
+    "bounds": {
+      "south": 65.0,
+      "west": -17.0,
+      "north": 66.0,
+      "east": -16.0
+    }
+  },
+  {
+    "id": "svalbard",
+    "name": "Norway, Svalbard Adventdalen permafrost window",
+    "country": "Norway",
+    "bounds": {
+      "south": 78.0,
+      "west": 15.0,
+      "north": 79.0,
+      "east": 16.0
+    }
+  },
+  {
+    "id": "tabernas",
+    "name": "Spain, Tabernas Badlands & Sorbas basin window",
+    "country": "Spain",
+    "bounds": {
+      "south": 37.0,
+      "west": -3.0,
+      "north": 38.0,
+      "east": -2.0
+    }
+  },
+  {
+    "id": "rio-tinto",
+    "name": "Spain, Río Tinto acidic sulfate basin window",
+    "country": "Spain",
+    "bounds": {
+      "south": 37.0,
+      "west": -7.0,
+      "north": 38.0,
+      "east": -6.0
+    }
+  },
+  {
+    "id": "ries-crater",
+    "name": "Germany, Nördlinger Ries impact crater window",
+    "country": "Germany",
+    "bounds": {
+      "south": 48.0,
+      "west": 10.0,
+      "north": 49.0,
+      "east": 11.0
+    }
+  },
+  {
+    "id": "mount-etna",
+    "name": "Italy, Mount Etna & Catania basaltic window",
+    "country": "Italy",
+    "bounds": {
+      "south": 37.0,
+      "west": 14.0,
+      "north": 38.0,
+      "east": 15.0
+    }
+  },
+  {
+    "id": "richat",
+    "name": "Mauritania, Richat Structure dome window",
+    "country": "Mauritania",
+    "bounds": {
+      "south": 21.0,
+      "west": -12.0,
+      "north": 22.0,
+      "east": -11.0
+    }
+  },
+  {
+    "id": "tanezrouft",
+    "name": "Algeria, Tanezrouft hyperarid reg desert window",
+    "country": "Algeria",
+    "bounds": {
+      "south": 24.0,
+      "west": 0.0,
+      "north": 25.0,
+      "east": 1.0
+    }
+  },
+  {
+    "id": "wadi-rum",
+    "name": "Jordan, Wadi Rum desert sandstone window",
+    "country": "Jordan",
+    "bounds": {
+      "south": 29.0,
+      "west": 35.0,
+      "north": 30.0,
+      "east": 36.0
+    }
+  },
+  {
+    "id": "makhtesh-ramon",
+    "name": "Israel, Negev Makhtesh Ramon cirque window",
+    "country": "Israel",
+    "bounds": {
+      "south": 30.0,
+      "west": 34.0,
+      "north": 31.0,
+      "east": 35.0
+    }
+  },
+  {
+    "id": "harrat-khaybar",
+    "name": "Saudi Arabia, Harrat Khaybar basalt field window",
+    "country": "Saudi Arabia",
+    "bounds": {
+      "south": 25.0,
+      "west": 39.0,
+      "north": 26.0,
+      "east": 40.0
+    }
+  },
+  {
+    "id": "rub-al-khali",
+    "name": "Oman, Rub' al Khali mega-dune window",
+    "country": "Oman",
+    "bounds": {
+      "south": 19.0,
+      "west": 53.0,
+      "north": 20.0,
+      "east": 54.0
+    }
+  },
+  {
+    "id": "lut-desert",
+    "name": "Iran, Dasht-e Lut yardang desert window",
+    "country": "Iran",
+    "bounds": {
+      "south": 30.0,
+      "west": 58.0,
+      "north": 31.0,
+      "east": 59.0
+    }
+  },
+  {
+    "id": "makgadikgadi",
+    "name": "Botswana, Makgadikgadi Salt Pan window",
+    "country": "Botswana",
+    "bounds": {
+      "south": -21.0,
+      "west": 25.0,
+      "north": -20.0,
+      "east": 26.0
+    }
+  },
+  {
+    "id": "ladakh-tsokar",
+    "name": "India, Ladakh Tso Kar high-altitude desert window",
+    "country": "India",
+    "bounds": {
+      "south": 33.0,
+      "west": 77.0,
+      "north": 34.0,
+      "east": 78.0
+    }
+  },
+  {
+    "id": "lonar-crater",
+    "name": "India, Lonar Crater & Deccan basalt window",
+    "country": "India",
+    "bounds": {
+      "south": 19.0,
+      "west": 76.0,
+      "north": 20.0,
+      "east": 77.0
+    }
+  },
+  {
+    "id": "gobi-nemegt",
+    "name": "Mongolia, Gobi Nemegt Desert window",
+    "country": "Mongolia",
+    "bounds": {
+      "south": 43.0,
+      "west": 100.0,
+      "north": 44.0,
+      "east": 101.0
+    }
+  },
+  {
+    "id": "taklamakan",
+    "name": "China, Taklamakan Sand Sea interior window",
+    "country": "China",
+    "bounds": {
+      "south": 39.0,
+      "west": 82.0,
+      "north": 40.0,
+      "east": 83.0
+    }
+  },
+  {
+    "id": "tolbachik",
+    "name": "Russia, Kamchatka Tolbachik volcanic zone window",
+    "country": "Russia",
+    "bounds": {
+      "south": 55.0,
+      "west": 160.0,
+      "north": 56.0,
+      "east": 161.0
+    }
+  },
+  {
+    "id": "pilbara",
+    "name": "Australia, Pilbara North Pole Dome window",
+    "country": "Australia",
+    "bounds": {
+      "south": -22.0,
+      "west": 119.0,
+      "north": -21.0,
+      "east": 120.0
+    }
+  },
+  {
+    "id": "simpson-desert",
+    "name": "Australia, Simpson Desert dune field window",
+    "country": "Australia",
+    "bounds": {
+      "south": -25.0,
+      "west": 137.0,
+      "north": -24.0,
+      "east": 138.0
+    }
+  },
+  {
+    "id": "wolfe-creek",
+    "name": "Australia, Wolfe Creek crater desert window",
+    "country": "Australia",
+    "bounds": {
+      "south": -20.0,
+      "west": 127.0,
+      "north": -19.0,
+      "east": 128.0
+    }
+  }
 ]

@@ -40,12 +40,15 @@ def site_ids(rows):
 def test_typed_catalog_and_openapi(client):
     health = client.get("/api/health").json()
     assert health == {"status": "ok", "sites": 19, "cases": 15, "earth_measurements": 154,
-                      "planetary_rows": 3, "planetary_cells": 196, "gemini_configured": False}
+                      "planetary_rows": 3, "planetary_cells": 501, "gemini_configured": False}
     assert len(client.get("/api/categories").json()) == 8
     assert len(client.get("/api/sites", params={"country": "kAZAKHstan"}).json()) == 5
     assert len(client.get("/api/planetary-points").json()) == 3
     assert client.get("/api/features").json()["slope_p90_deg"]["unit"] == "deg"
     assert client.get("/api/sites/unknown").status_code == 404
+    cell = client.get("/api/discovery-cell", params={"cell_id": "ustyurt/1/1"})
+    assert cell.status_code == 200 and cell.json()["region"]["id"] == "ustyurt"
+    assert client.get("/api/discovery-cell", params={"cell_id": "missing/0/0"}).status_code == 404
     schema = client.get("/openapi.json").json()
     assert "/api/interpret" in schema["paths"]
 

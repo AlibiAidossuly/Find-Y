@@ -86,9 +86,9 @@ def test_grid_pagination_and_preserved_point_contract(monkeypatch):
     monkeypatch.delenv("ANALOG_FEATURE_OVERLAY", raising=False)
     monkeypatch.delenv("ANALOG_EMBEDDING_MODEL", raising=False)
     with TestClient(create_app()) as client:
-        mars = client.get("/api/planetary-cells?body=mars&limit=200").json()
+        mars = client.get("/api/planetary-cells?body=mars&limit=400").json()
         moon = client.get("/api/planetary-cells?body=moon&offset=11&limit=1").json()
-        assert len(mars) == 112 and len(moon) == 1
+        assert len(mars) == 292 and len(moon) == 1
         assert all(len(cell["measurements"]) == 4 for cell in mars + moon)
         assert len(client.get("/api/planetary-points").json()) == 3
         assert client.get("/api/planetary-cells?limit=999").status_code == 422
